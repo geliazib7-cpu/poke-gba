@@ -138,6 +138,40 @@
     if (ev.key === 'Tab' && !$('#stage').hidden) { ev.preventDefault(); setSpeed(speed >= 3 ? 1 : speed + 1); }
   });
 
+  /* ---- mis trucos: lista propia (encender / apagar / editar / borrar) sobre los trucos del emulador ---- */
+  let chEdit = -1;
+  const chE = () => window.EJS_emulator;
+  function chApply() { const e = chE(); if (!e) return; try { e.updateCheatUI(); e.saveSettings(); } catch (err) { console.error(err); } }
+  function chRender() {
+    const e = chE(); const box = $('#ch-list'); box.innerHTML = '';
+    if (!e || !e.cheats) { box.textContent = 'Espera a que cargue el juego.'; return; }
+    if (!e.cheats.length) { box.innerHTML = '<p class="hint">Todavía no tienes trucos. Agrega uno abajo.</p>'; }
+    e.cheats.forEach((c, i) => {
+      const row = document.createElement('div'); row.className = 'ch-row';
+      row.innerHTML = '<input type="checkbox"><div class="tx"><b></b><code></code></div><button class="ed" title="Editar">✏</button><button class="rm" title="Borrar">🗑</button>';
+      row.querySelector('input').checked = !!c.checked;
+      row.querySelector('b').textContent = c.desc; row.querySelector('code').textContent = c.code;
+      row.querySelector('input').addEventListener('change', (ev) => { c.checked = ev.target.checked; chApply(); toast(c.checked ? 'Truco encendido: ' + c.desc : 'Truco apagado: ' + c.desc); });
+      row.querySelector('.ed').addEventListener('click', () => { chEdit = i; $('#ch-name').value = c.desc; $('#ch-code').value = c.code.replace(/\+/g, '\n'); $('#ch-save').textContent = 'Guardar cambios'; $('#ch-cancel').hidden = false; });
+      row.querySelector('.rm').addEventListener('click', () => { if (!confirm('¿Borrar el truco «' + c.desc + '»?')) return; c.checked = false; chApply(); e.cheats.splice(i, 1); chApply(); chReset(); chRender(); });
+      box.appendChild(row);
+    });
+  }
+  function chReset() { chEdit = -1; $('#ch-name').value = ''; $('#ch-code').value = ''; $('#ch-save').textContent = 'Agregar'; $('#ch-cancel').hidden = true; }
+  $('#cheatbtn').addEventListener('click', () => { $('#ch-panel').hidden = false; chReset(); chRender(); });
+  $('#ch-close').addEventListener('click', () => { $('#ch-panel').hidden = true; });
+  $('#ch-cancel').addEventListener('click', chReset);
+  $('#ch-off').addEventListener('click', () => { const e = chE(); if (!e) return; e.cheats.forEach((c) => { c.checked = false; }); chApply(); chRender(); toast('Todos los trucos apagados'); });
+  $('#ch-save').addEventListener('click', () => {
+    const e = chE(); if (!e) return;
+    const name = $('#ch-name').value.trim(); const code = $('#ch-code').value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).join('+');
+    if (!name || !code) { toast('Escribe el nombre y el código.'); return; }
+    if (chEdit >= 0 && e.cheats[chEdit]) { const c = e.cheats[chEdit]; c.desc = name; c.code = code; }
+    else e.cheats.push({ desc: name, code, checked: false });
+    chApply(); chReset(); chRender();
+  });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('#ch-panel').hidden) $('#ch-panel').hidden = true; });
+
   (async function init() {
     let id = null; try { id = sessionStorage.getItem('pg-launch'); sessionStorage.removeItem('pg-launch'); } catch (e) { /* nada */ }
     if (id) { const rec = await get(id).catch(() => null); if (rec) { startEmulator(rec); return; } }

@@ -30,6 +30,7 @@
   <div class="topbar">
     <button id="back" title="Volver a la lista de juegos">← Juegos</button>
     <span class="spd"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="3">3×</button></span>
+    <button id="cheatbtn" title="Mis trucos: encender, apagar, editar">🧩 Trucos</button>
     <button id="padtoggle" title="Mostrar u ocultar los botones en pantalla">🎮 Botones</button>
   </div>
   <div id="pad" class="pad">
@@ -43,6 +44,14 @@
   </div>
   <div id="game"></div>
 </div>
+<div id="ch-panel" hidden><div class="ch-box">
+  <h3>🧩 Mis trucos</h3>
+  <p class="hint">Enciende el truco, úsalo y apágalo al terminar. <b>No guardes dentro del juego con un truco encendido.</b> Apagar un truco no deshace lo que ya hizo en la partida.</p>
+  <div id="ch-list"></div>
+  <div class="ch-form"><input id="ch-name" placeholder="Nombre (ej. 3 iniciales)"><textarea id="ch-code" rows="3" placeholder="Código (una línea por renglón)"></textarea>
+    <div class="ch-btns"><button id="ch-save" class="btn primary">Agregar</button><button id="ch-cancel" class="btn" hidden>Cancelar edición</button></div></div>
+  <div class="ch-btns"><button id="ch-off" class="btn">Apagar todos</button><button id="ch-close" class="btn">Cerrar</button></div>
+</div></div>
 <div id="toast" class="toast" hidden></div>
 <script src="app.js"></script>
 </body>

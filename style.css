@@ -47,3 +47,14 @@ body.dragging #home{outline:3px dashed var(--acc);outline-offset:-10px}
 .game button{padding:4px}
 
 .pad.off{display:none!important}
+
+#ch-panel{position:fixed;inset:0;z-index:120;background:#000b;display:flex;align-items:center;justify-content:center;overflow:auto}
+.ch-box{background:#1b1230;color:#fff;border-radius:14px;padding:14px;width:min(480px,94vw);max-height:92vh;overflow:auto}
+.ch-box h3{margin:0 0 6px}
+.ch-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff22}
+.ch-row .tx{flex:1;min-width:0}.ch-row .tx b{display:block}.ch-row .tx code{display:block;font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-row input[type=checkbox]{width:22px;height:22px;flex:none}
+.ch-row button{background:#ffffff14;color:#fff;border:1px solid #fff4;border-radius:8px;padding:6px 9px;cursor:pointer}
+.ch-form{margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.ch-form input,.ch-form textarea{padding:8px;border-radius:8px;border:1px solid #fff4;background:#0006;color:#fff;font:inherit;font-family:monospace}
+.ch-btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
