@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poké GBA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <h1>Poké GBA</h1>
+  <p class="lead">Abre un juego de Game Boy Advance (.gba) y juega al instante, sin instalar nada más y sin internet.</p>
+  <label class="btn primary big" for="file">🎮 Abrir juego (.gba)</label>
+  <input id="file" type="file" accept=".gba,.zip,.7z" hidden>
+  <p class="hint">También puedes arrastrar el archivo a esta ventana.</p>
+  <h2>Recientes</h2>
+  <div id="recent" class="recent"></div>
+  <p id="empty" class="hint">Todavía no has abierto ningún juego.</p>
+  <div class="help">
+    <h2>Teclas</h2>
+    <p><b>Flechas</b> mover · <b>X</b> A · <b>Z</b> B · <b>A</b> L · <b>S</b> R · <b>Enter</b> Start · <b>Shift</b> Select · <b>F</b> pantalla completa</p>
+    <p>En el juego, la barra de abajo tiene guardar/cargar estado, <b>trucos (cheats)</b>, controles y más. Los trucos se escriben como en My Boy: descripción y código (GameShark/Action Replay).</p>
+    <p class="small">Usa solo juegos de cartuchos que tengas. Esta app no incluye ni descarga juegos.</p>
+  </div>
+</section>
+
+<div id="stage" hidden>
+  <button id="back" class="back" title="Volver a la lista de juegos">← Juegos</button>
+  <div id="game"></div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

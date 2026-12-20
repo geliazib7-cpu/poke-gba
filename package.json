@@ -1,0 +1,33 @@
+{
+  "name": "poke-gba",
+  "productName": "Poké GBA",
+  "version": "1.0.0",
+  "description": "Poké GBA: emulador de Game Boy Advance para Windows",
+  "main": "main.js",
+  "author": "Eliazib Garfias",
+  "license": "GPL-3.0",
+  "scripts": {
+    "prepare-emu": "node prepare.js",
+    "start": "node prepare.js && electron .",
+    "dist": "node prepare.js && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.eliazib.pokegba",
+    "productName": "Poké GBA",
+    "files": [
+      "main.js", "index.html", "app.js", "style.css", "icon.png", "icon.ico", "package.json", "emu/**/*"
+    ],
+    "directories": { "output": "dist" },
+    "win": { "icon": "icon.ico", "target": [ { "target": "nsis", "arch": ["x64"] } ] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "artifactName": "Poke-GBA-Instalador-${version}.${ext}"
+    }
+  }
+}
