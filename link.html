@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poké GBA · Intercambio</title>
+<link rel="stylesheet" href="style.css">
+<style>
+ #lk-setup{max-width:640px;margin:0 auto;padding:18px}
+ .pl{background:#ffffff14;border-radius:12px;padding:12px;margin:10px 0}
+ .pl h3{margin:0 0 8px}
+ .pl select{width:100%;padding:8px;font-size:16px;border-radius:8px}
+ .pl .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+ #lk-stage{position:fixed;inset:0;display:flex;flex-direction:column;background:#000}
+ #lk-stage .topbar{flex:0 0 auto}
+ #lk-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+ #lk-canvas{image-rendering:pixelated;max-width:100%;max-height:100%;aspect-ratio:3/2;height:100%;object-fit:contain;background:#000}
+ .who{font-weight:700;padding:6px 10px;border-radius:8px;background:#000c;color:#fff}
+</style>
+</head>
+<body>
+<section id="lk-setup">
+  <div class="brand"><img src="icon.png" alt="" width="64" height="64"><h1>Intercambio</h1></div>
+  <p class="lead">Dos juegos conectados con cable (como el «Link local» de My Boy). Sirve para intercambiar Pokémon: Kadabra→Alakazam, Haunter→Gengar…</p>
+  <div class="pl"><h3>Jugador 1</h3><select id="g1"></select>
+    <div class="row"><label class="btn" for="s1">📂 Usar otro guardado (.sav)</label><input id="s1" type="file" accept=".sav,.srm" hidden><span id="n1" class="hint"></span></div></div>
+  <div class="pl"><h3>Jugador 2</h3><select id="g2"></select>
+    <div class="row"><label class="btn" for="s2">📂 Usar otro guardado (.sav)</label><input id="s2" type="file" accept=".sav,.srm" hidden><span id="n2" class="hint"></span></div></div>
+  <button id="go" class="btn primary big">🔗 Conectar y jugar</button>
+  <button id="home" class="btn">← Volver</button>
+  <p class="hint" id="msg"></p>
+  <div class="help">
+    <p><b>Cómo se usa:</b> 1) Entra con los dos jugadores al Centro Pokémon → mostrador de la derecha (Cable Club). 2) Con <b>Q</b> (o el botón «Cambiar pantalla») pasas de una pantalla a la otra y haces lo mismo en las dos. 3) Intercambia. 4) Pulsa «Guardar y salir».</p>
+    <p>Los guardados de este modo se conservan aparte. Para pasar tu partida desde el modo normal: allá usa «exportar guardado» y aquí «Usar otro guardado (.sav)». Al terminar, el botón «⬇ .sav» te da el archivo para volver a importarlo allá.</p>
+    <p class="small">Solo se admiten juegos .gba sin comprimir. Probado el arranque del cable; el intercambio con juegos reales lo debes comprobar tú.</p>
+  </div>
+</section>
+<div id="lk-stage" hidden>
+  <div class="topbar">
+    <button id="lk-back">💾 Guardar y salir</button>
+    <button id="lk-sw">🔁 Cambiar pantalla</button><span class="who" id="who">Jugador 1</span>
+    <span class="spd"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="3">3×</button></span>
+    <button id="lk-d1">⬇ .sav 1</button><button id="lk-d2">⬇ .sav 2</button>
+    <button id="lk-padtoggle">🎮 Botones</button>
+  </div>
+  <div id="lk-wrap"><canvas id="lk-canvas" width="240" height="160"></canvas></div>
+  <div id="pad" class="pad">
+    <div class="shoulder l"><button data-n="L">L</button></div>
+    <div class="shoulder r"><button data-n="R">R</button></div>
+    <div class="dpad">
+      <button data-n="Up" class="u">▲</button><button data-n="Left" class="l">◀</button><button data-n="Right" class="r">▶</button><button data-n="Down" class="d">▼</button>
+    </div>
+    <div class="abtn"><button data-n="B" class="b">B</button><button data-n="A" class="a">A</button></div>
+    <div class="ss"><button data-n="Select">Select</button><button data-n="Start">Start</button></div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="link.js"></script>
+</body>
+</html>

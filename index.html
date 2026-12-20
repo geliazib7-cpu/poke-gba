@@ -8,10 +8,12 @@
 </head>
 <body>
 <section id="home">
-  <h1>Poké GBA</h1>
+  <div class="brand"><img src="icon.png" alt="" width="84" height="84"><h1>Poké GBA</h1></div>
   <p class="lead">Abre un juego de Game Boy Advance (.gba) y juega al instante, sin instalar nada más y sin internet.</p>
   <label class="btn primary big" for="file">🎮 Abrir juego (.gba)</label>
+  <a class="btn big" href="link.html" style="margin-top:10px;text-decoration:none">🔗 Intercambio (2 juegos con cable)</a>
   <input id="file" type="file" accept=".gba,.zip,.7z" hidden>
+  <input id="cover" type="file" accept="image/*" hidden>
   <p class="hint">También puedes arrastrar el archivo a esta ventana.</p>
   <h2>Recientes</h2>
   <div id="recent" class="recent"></div>
@@ -25,7 +27,20 @@
 </section>
 
 <div id="stage" hidden>
-  <button id="back" class="back" title="Volver a la lista de juegos">← Juegos</button>
+  <div class="topbar">
+    <button id="back" title="Volver a la lista de juegos">← Juegos</button>
+    <span class="spd"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="3">3×</button></span>
+    <button id="padtoggle" title="Mostrar u ocultar los botones en pantalla">🎮 Botones</button>
+  </div>
+  <div id="pad" class="pad">
+    <div class="shoulder l"><button data-k="10">L</button></div>
+    <div class="shoulder r"><button data-k="11">R</button></div>
+    <div class="dpad">
+      <button data-k="4" class="u">▲</button><button data-k="6" class="l">◀</button><button data-k="7" class="r">▶</button><button data-k="5" class="d">▼</button>
+    </div>
+    <div class="abtn"><button data-k="0" class="b">B</button><button data-k="8" class="a">A</button></div>
+    <div class="ss"><button data-k="2">Select</button><button data-k="3">Start</button></div>
+  </div>
   <div id="game"></div>
 </div>
 <div id="toast" class="toast" hidden></div>

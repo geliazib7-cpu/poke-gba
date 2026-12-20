@@ -8,7 +8,9 @@ const MIME = {
   '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm', '.data': 'application/octet-stream',
 };
-const TOP = new Set(['index.html', 'app.js', 'style.css', 'icon.png']);
+const TOP = new Set(['index.html', 'app.js', 'style.css', 'icon.png', 'link.html', 'link.js']);
+// El modo cable (mGBA con hilos) necesita la página «aislada» (SharedArrayBuffer)
+const ISO = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin' };
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -42,11 +44,11 @@ app.whenReady().then(() => {
     let rel = decodeURIComponent(u.pathname);
     if (rel === '/' || rel === '') rel = '/index.html';
     const name = rel.replace(/^\/+/, '');
-    const ok = TOP.has(name) || (name.startsWith('emu/') && !name.includes('..') && !name.includes('\\'));
+    const ok = TOP.has(name) || ((name.startsWith('emu/') || name.startsWith('link/')) && !name.includes('..') && !name.includes('\\'));
     if (!ok) return new Response('No encontrado', { status: 404 });
     try {
       const data = await fs.promises.readFile(path.join(SRC, name));
-      return new Response(data, { status: 200, headers: { 'content-type': MIME[path.extname(name).toLowerCase()] || 'application/octet-stream' } });
+      return new Response(data, { status: 200, headers: Object.assign({ 'content-type': MIME[path.extname(name).toLowerCase()] || 'application/octet-stream' }, (name.startsWith('link') ? ISO : {})) });
     } catch (e) {
       return new Response('No encontrado', { status: 404 });
     }

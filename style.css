@@ -16,8 +16,34 @@ h2{font-size:16px;color:var(--dim);margin:26px 0 8px}
 .help p{color:var(--dim);margin:6px 0}
 #stage{position:fixed;inset:0;background:#000}
 #game{width:100%;height:100%}
-.back{position:absolute;z-index:50;top:8px;left:8px;background:#000a;color:#fff;border:1px solid #fff4;border-radius:10px;padding:6px 10px;cursor:pointer;opacity:.55}
-.back:hover{opacity:1}
 .toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#000c;color:#fff;border-radius:20px;padding:10px 16px;z-index:99}
 [hidden]{display:none!important}
 body.dragging #home{outline:3px dashed var(--acc);outline-offset:-10px}
+
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.brand img{border-radius:50%}
+.topbar{position:absolute;z-index:60;top:8px;left:8px;display:flex;gap:8px;opacity:.5;transition:opacity .2s}
+.topbar:hover{opacity:1}
+.topbar button{background:#000b;color:#fff;border:1px solid #fff4;border-radius:10px;padding:6px 10px;cursor:pointer;font:inherit;font-size:14px}
+.spd{display:flex;gap:0}.spd button{border-radius:0}.spd button:first-child{border-radius:10px 0 0 10px}.spd button:last-child{border-radius:0 10px 10px 0}
+.spd button.on{background:var(--acc);border-color:var(--acc)}
+.pad{position:absolute;z-index:55;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none}
+.pad.off{display:none}
+.pad button{pointer-events:auto;touch-action:none;background:#0000008c;color:#fff;border:2px solid #ffffffb3;border-radius:14px;font:inherit;font-weight:700;font-size:22px;cursor:pointer;backdrop-filter:blur(2px)}
+.pad button.down{background:#8b5cf6cc;border-color:#fff}
+.dpad{position:absolute;left:14px;bottom:70px;width:156px;height:156px}
+.dpad button{position:absolute;width:52px;height:52px}
+.dpad .u{left:52px;top:0}.dpad .d{left:52px;bottom:0}.dpad .l{left:0;top:52px}.dpad .r{right:0;top:52px}
+.abtn{position:absolute;right:14px;bottom:80px;width:150px;height:110px}
+.abtn button{position:absolute;width:66px;height:66px;border-radius:50%}
+.abtn .b{left:0;bottom:0}.abtn .a{right:0;top:0}
+.shoulder{position:absolute;top:56px}.shoulder.l{left:14px}.shoulder.r{right:14px}
+.shoulder button{width:84px;height:40px}
+.ss{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:flex;gap:12px}
+.ss button{width:86px;height:34px;font-size:14px}
+
+.game .cv{width:72px;height:48px;object-fit:cover;border-radius:8px;background:#000;flex:none}
+.game .cv.none{display:grid;place-items:center;font-size:24px;background:var(--line)}
+.game button{padding:4px}
+
+.pad.off{display:none!important}
