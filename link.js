@@ -38,7 +38,9 @@
     return M;
   }
 
-  const P = { 1: { rom: '/data/games/link1.gba', sav: '/data/saves/link1.sav' }, 2: { rom: '/data/games/link2.gba', sav: '/data/saves/link2.sav' } };
+  const P = { 1: {}, 2: {} };
+  const hash = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  function setPaths(k, id) { const b = 'lk' + k + '_' + hash(id); P[k].rom = '/data/games/' + b + '.gba'; P[k].sav = '/data/saves/' + b + '.sav'; P[k].base = b; }
   const ids = { 1: null, 2: null };
 
   async function start() {
@@ -46,7 +48,7 @@
     try {
       const m = await loadMgba();
       for (const k of [1, 2]) {
-        const id = $('#g' + k).value; ids[k] = id;
+        const id = $('#g' + k).value; ids[k] = id; setPaths(k, id);
         const rec = games.find((g) => g.id === id);
         const rom = new Uint8Array(await rec.blob.arrayBuffer());
         try { m.FS.unlink(P[k].rom); } catch (e) { /* nada */ }
@@ -74,6 +76,41 @@
   }
   function setActive(k) { cur = k; try { M.linkLocalSetActivePlayer(k); } catch (e) { /* nada */ } $('#who').textContent = 'Jugador ' + k + ' · ' + name((games.find((g) => g.id === ids[k]) || { name: '' }).name); }
   function setSpeed(n) { try { M.setFastForwardMultiplier(n); } catch (e) { /* nada */ } document.querySelectorAll('.spd button').forEach((b) => b.classList.toggle('on', +b.dataset.s === n)); }
+  // Copias del guardado (como «Save / Load» de My Boy, pero del archivo de guardado del juego)
+  const SLOTS = [1, 2, 3, 4, 5];
+  let stTab = 1; const copies = {};
+  const ckey = (k, n) => 'copy-' + ids[k] + '-' + k + '-' + n;
+  async function loadCopies() {
+    for (const n of SLOTS) copies[n] = await run(sdb, 'sav', 'readonly', (st) => st.get(ckey(stTab, n))).catch(() => null);
+  }
+  async function renderStates() {
+    await loadCopies();
+    const box = $('#st-list'); box.innerHTML = '';
+    document.querySelectorAll('#st-tabs button').forEach((b) => b.classList.toggle('on', +b.dataset.k === stTab));
+    SLOTS.forEach((n) => {
+      const c = copies[n]; const row = document.createElement('div'); row.className = 'st-row';
+      row.innerHTML = '<b>Espacio ' + n + '</b><span class="hint">' + (c ? new Date(c.t).toLocaleString() : '‹vacío›') + '</span><button data-a="s" data-n="' + n + '">Guardar</button><button data-a="l" data-n="' + n + '"' + (c ? '' : ' disabled') + '>Cargar</button>';
+      box.appendChild(row);
+    });
+  }
+  async function stAct(a, n) {
+    if (a === 's') {
+      const b = readSav(stTab);
+      if (!b || !b.length) { toast('Este juego todavía no tiene partida guardada dentro del juego. Guarda primero con el menú del juego.'); return; }
+      await run(sdb, 'sav', 'readwrite', (st) => st.put({ data: new Uint8Array(b), t: Date.now() }, ckey(stTab, n)));
+      toast('Copia guardada (Jugador ' + stTab + ', espacio ' + n + ')'); renderStates();
+    } else {
+      const c = copies[n]; if (!c) return;
+      if (!confirm('Se vuelve a conectar el cable con esa copia del Jugador ' + stTab + '. Lo que no hayas guardado dentro del juego se pierde. ¿Seguir?')) return;
+      clearInterval(saveTimer); run_ = false;
+      await run(sdb, 'sav', 'readwrite', (st) => st.put(c.data, 'sav-' + ids[stTab] + '-' + stTab));
+      const other = stTab === 1 ? 2 : 1; const ob = readSav(other);
+      if (ob && ob.length) await run(sdb, 'sav', 'readwrite', (st) => st.put(new Uint8Array(ob), 'sav-' + ids[other] + '-' + other));
+      try { M.linkLocalStopSession(); } catch (e) { /* nada */ }
+      files[1] = null; files[2] = null; $('#st-panel').hidden = true;
+      await start(); toast('Copia cargada (Jugador ' + stTab + ', espacio ' + n + ')');
+    }
+  }
   function dl(k) { const b = readSav(k); if (!b) { toast('Ese juego todavía no tiene guardado.'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b])); a.download = 'Jugador' + k + '-' + name((games.find((g) => g.id === ids[k]) || { name: 'juego' }).name) + '.sav'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   async function exit() { clearInterval(saveTimer); await persist(); try { M.linkLocalStopSession(); } catch (e) { /* nada */ } run_ = false; location.href = 'index.html'; }
 
@@ -81,13 +118,17 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'lk-sw') setActive(cur === 1 ? 2 : 1);
     else if (b.id === 'lk-back') exit();
+    else if (b.id === 'lk-st') { $('#st-panel').hidden = false; renderStates(); }
+    else if (b.id === 'st-close') $('#st-panel').hidden = true;
+    else if (b.closest('#st-tabs')) { stTab = +b.dataset.k; setActive(stTab); renderStates(); }
+    else if (b.dataset.a && b.closest('#st-list')) stAct(b.dataset.a, +b.dataset.n);
     else if (b.id === 'lk-d1') dl(1); else if (b.id === 'lk-d2') dl(2);
     else if (b.id === 'lk-padtoggle') $('#lk-stage #pad').classList.toggle('off');
     else if (b.closest('.spd') && run_) setSpeed(+b.dataset.s);
   });
   const KEYS = { ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', x: 'A', X: 'A', z: 'B', Z: 'B', a: 'L', A: 'L', s: 'R', S: 'R', Enter: 'Start', Shift: 'Select' };
   document.addEventListener('keydown', (e) => {
-    if (!run_) return;
+    if (!run_ || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === 'q' || e.key === 'Q') { e.preventDefault(); setActive(cur === 1 ? 2 : 1); return; }
     if (e.key === 'Tab') { e.preventDefault(); const i = speeds.indexOf(+(document.querySelector('.spd .on') || { dataset: { s: 1 } }).dataset.s); setSpeed(speeds[(i + 1) % 3]); return; }
     const n = KEYS[e.key]; if (n && !e.repeat) { e.preventDefault(); try { M.buttonPress(n); } catch (er) { /* nada */ } }

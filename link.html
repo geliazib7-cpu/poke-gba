@@ -15,6 +15,11 @@
  #lk-stage .topbar{flex:0 0 auto}
  #lk-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
  #lk-canvas{image-rendering:pixelated;max-width:100%;max-height:100%;aspect-ratio:3/2;height:100%;object-fit:contain;background:#000}
+ #st-panel{position:fixed;inset:0;z-index:90;background:#000b;display:flex;align-items:center;justify-content:center;overflow:auto}
+ .st-box{background:#1b1230;color:#fff;border-radius:14px;padding:14px;width:min(440px,94vw);max-height:92vh;overflow:auto}
+ #st-tabs{display:flex;gap:6px;margin:8px 0}#st-tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid #fff5;background:#ffffff14;color:#fff}#st-tabs button.on{background:#8b5cf6}
+ .st-row{display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid #ffffff22}.st-row b{flex:0 0 86px}.st-row span{flex:1;font-size:12px}
+ .st-row button{padding:6px 10px;border-radius:8px;border:1px solid #fff5;background:#ffffff14;color:#fff}.st-row button:disabled{opacity:.35}
  .who{font-weight:700;padding:6px 10px;border-radius:8px;background:#000c;color:#fff}
 </style>
 </head>
@@ -40,7 +45,7 @@
     <button id="lk-back">💾 Guardar y salir</button>
     <button id="lk-sw">🔁 Cambiar pantalla</button><span class="who" id="who">Jugador 1</span>
     <span class="spd"><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="3">3×</button></span>
-    <button id="lk-d1">⬇ .sav 1</button><button id="lk-d2">⬇ .sav 2</button>
+    <button id="lk-st">💾 Copias</button><button id="lk-d1">⬇ .sav 1</button><button id="lk-d2">⬇ .sav 2</button>
     <button id="lk-padtoggle">🎮 Botones</button>
   </div>
   <div id="lk-wrap"><canvas id="lk-canvas" width="240" height="160"></canvas></div>
@@ -54,6 +59,10 @@
     <div class="ss"><button data-n="Select">Select</button><button data-n="Start">Start</button></div>
   </div>
 </div>
+<div id="st-panel" hidden><div class="st-box"><h3>Copias del guardado</h3>
+  <p class="hint">Guardas una copia de la partida que ya guardaste dentro del juego (la del menú de Pokémon) y la recuperas cuando quieras, aparte para cada jugador. Sirve para repetir un intercambio: guarda una copia antes, y si quieres volver, «Cargar». Ojo: no guarda el punto exacto donde estás parado, solo la partida guardada.</p>
+  <div id="st-tabs"><button data-k="1">Jugador 1</button><button data-k="2">Jugador 2</button></div>
+  <div id="st-list"></div><button id="st-close" class="btn">Cerrar</button></div></div>
 <div id="toast" class="toast" hidden></div>
 <script src="link.js"></script>
 </body>

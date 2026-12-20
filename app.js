@@ -96,7 +96,10 @@
   document.addEventListener('dragleave', () => document.body.classList.remove('dragging'));
   document.addEventListener('drop', (ev) => { ev.preventDefault(); document.body.classList.remove('dragging'); const f = ev.dataTransfer.files[0]; if ($('#stage').hidden) openFile(f); });
   $('#back').addEventListener('click', async () => { await captureThumb(); try { sessionStorage.removeItem('pg-launch'); } catch (e) { /* nada */ } location.reload(); });
+  // Si estás escribiendo (por ejemplo un código de trucos), las teclas no deben activar atajos
+  function typing(ev) { const t = ev.target; return !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable); }
   document.addEventListener('keydown', (ev) => {
+    if (typing(ev)) return;
     if ((ev.key === 'f' || ev.key === 'F') && !$('#stage').hidden && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
       ev.preventDefault();
       if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
@@ -131,6 +134,7 @@
   }
   document.querySelectorAll('.spd button').forEach((b) => b.addEventListener('click', () => setSpeed(parseInt(b.dataset.s, 10))));
   document.addEventListener('keydown', (ev) => {
+    if (typing(ev)) return;
     if (ev.key === 'Tab' && !$('#stage').hidden) { ev.preventDefault(); setSpeed(speed >= 3 ? 1 : speed + 1); }
   });
 
